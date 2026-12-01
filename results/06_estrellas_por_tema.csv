@@ -1,0 +1,9 @@
+split,topic_group,n_reviews,mean_stars,pct_1star,pct_5star
+train,ambos,181673,2.914,17.9,16.13
+train,ninguno,213885,3.087,20.96,23.73
+train,solo_comida,138112,3.085,14.5,17.87
+train,solo_servicio,116330,2.873,28.05,21.72
+test,ambos,13925,2.924,17.77,16.23
+test,ninguno,16441,3.079,21.14,23.68
+test,solo_comida,10558,3.093,14.11,17.46
+test,solo_servicio,9076,2.865,28.21,22.08

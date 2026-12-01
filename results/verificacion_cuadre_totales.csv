@@ -1,0 +1,11 @@
+file,split,sum_n_reviews,expected,ok
+01_longitud_por_estrellas.csv,train,650000,650000,True
+01_longitud_por_estrellas.csv,test,50000,50000,True
+02_intensidad_exclamaciones_mayusculas.csv,train,650000,650000,True
+02_intensidad_exclamaciones_mayusculas.csv,test,50000,50000,True
+03_negaciones_y_contraste.csv,train,650000,650000,True
+03_negaciones_y_contraste.csv,test,50000,50000,True
+05_menciones_servicio_comida.csv,train,650000,650000,True
+05_menciones_servicio_comida.csv,test,50000,50000,True
+06_estrellas_por_tema.csv,train,650000,650000,True
+06_estrellas_por_tema.csv,test,50000,50000,True

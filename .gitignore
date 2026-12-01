@@ -1,0 +1,15 @@
+# Los datos NO se suben: se descargan con scripts/download_data.py
+data/
+*.duckdb
+*.duckdb.wal
+*.parquet
+
+# Configuración MCP real (tiene la ruta absoluta de tu ordenador)
+.mcp.json
+.claude/settings.local.json
+
+# Entorno
+.venv/
+__pycache__/
+*.pyc
+.env

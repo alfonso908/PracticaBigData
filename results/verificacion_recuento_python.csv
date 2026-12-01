@@ -1,0 +1,8 @@
+metric,n_sample,n_match,pct_match
+n_words,2000,2000,100.0
+n_excl,2000,2000,100.0
+n_caps_words,2000,2000,100.0
+n_neg,2000,2000,100.0
+mentions_service,2000,2000,100.0
+mentions_food,2000,2000,100.0
+has_but,2000,2000,100.0

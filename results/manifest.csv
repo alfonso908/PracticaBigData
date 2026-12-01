@@ -1,0 +1,9 @@
+query,result,rows,dataset_commit,duckdb_version
+queries/01_longitud_por_estrellas.sql,results/01_longitud_por_estrellas.csv,10,c1f9ee939b7d05667af864ee1cb066393154bf85,1.5.6
+queries/02_intensidad_exclamaciones_mayusculas.sql,results/02_intensidad_exclamaciones_mayusculas.csv,10,c1f9ee939b7d05667af864ee1cb066393154bf85,1.5.6
+queries/03_negaciones_y_contraste.sql,results/03_negaciones_y_contraste.csv,10,c1f9ee939b7d05667af864ee1cb066393154bf85,1.5.6
+queries/04_palabras_caracteristicas_1_vs_5.sql,results/04_palabras_caracteristicas_1_vs_5.csv,50,c1f9ee939b7d05667af864ee1cb066393154bf85,1.5.6
+queries/05_menciones_servicio_comida.sql,results/05_menciones_servicio_comida.csv,10,c1f9ee939b7d05667af864ee1cb066393154bf85,1.5.6
+queries/06_estrellas_por_tema.sql,results/06_estrellas_por_tema.csv,8,c1f9ee939b7d05667af864ee1cb066393154bf85,1.5.6
+queries/90_verificacion_totales.sql,results/90_verificacion_totales.csv,2,c1f9ee939b7d05667af864ee1cb066393154bf85,1.5.6
+queries/91_verificacion_escapes.sql,results/91_verificacion_escapes.csv,10,c1f9ee939b7d05667af864ee1cb066393154bf85,1.5.6

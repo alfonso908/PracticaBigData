@@ -1,0 +1,3 @@
+split,n_reviews,n_1star,n_2star,n_3star,n_4star,n_5star,n_label_out_of_range,n_text_null,n_text_empty,n_duplicate_text,n_with_features,n_zero_words,n_under_5_words
+train,650000,130000,130000,130000,130000,130000,0,0,0,0,650000,27,2928
+test,50000,10000,10000,10000,10000,10000,0,0,0,0,50000,1,231

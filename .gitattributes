@@ -1,0 +1,2 @@
+# LF en todo el texto: los SKILL.md con CRLF rompen el front matter en Windows
+* text=auto eol=lf
