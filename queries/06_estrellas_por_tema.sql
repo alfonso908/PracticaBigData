@@ -1,9 +1,9 @@
 -- 06_estrellas_por_tema.sql
 -- Subpregunta 5 (b): entre las reseñas que SOLO hablan de servicio y las que SOLO hablan de comida,
--- ¿cuál es la media de estrellas y el % de 1★?
--- OJO: el dataset está equilibrado (20 % por estrella). La media de referencia de todo el
--- dataset es exactamente 3,0 y el % de 1★ de referencia es 20 %; solo tiene sentido comparar
--- contra esa referencia, NO interpretarlo como la nota real de los negocios en Yelp.
+-- ¿cuál es la media de estrellas y el % de reseñas de 1 estrella?
+-- Cuidado: el dataset tiene el mismo número de reseñas de cada nota, así que la media de todo el
+-- dataset es 3,0 y el % de 1 estrella es 20 %. Solo se puede comparar contra eso, no es la nota
+-- real de los negocios en Yelp.
 SELECT
     split,
     CASE

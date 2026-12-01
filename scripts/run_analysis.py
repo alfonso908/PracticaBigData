@@ -1,7 +1,7 @@
 """Paso 3: ejecuta las consultas de análisis (queries/01_*.sql ... ) y guarda cada resultado en results/.
 
 Uso:  uv run python scripts/run_analysis.py
-La base se abre en SOLO LECTURA. Cada consulta NN_nombre.sql genera results/NN_nombre.csv.
+La base se abre en solo lectura. Cada consulta NN_nombre.sql genera results/NN_nombre.csv.
 """
 
 import csv

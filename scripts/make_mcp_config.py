@@ -1,9 +1,9 @@
-"""Crea .mcp.json (NO se sube: está en .gitignore) a partir de .mcp.json.example.
+"""Crea .mcp.json (no se sube, está en el .gitignore) a partir de .mcp.json.example.
 
 Uso:  uv run python scripts/make_mcp_config.py
 
 Sustituye <RUTA_ABSOLUTA_DEL_REPOSITORIO> por la ruta de TU copia del repositorio, porque el
-servidor MCP de DuckDB necesita una ruta absoluta. Así el repositorio no contiene rutas de nadie.
+servidor MCP de DuckDB necesita una ruta absoluta. Así en el repositorio no hay rutas de ningún ordenador.
 
 Solo lectura: mcp-server-motherduck abre los ficheros locales en solo lectura salvo que se le pase
 --read-write. Este script se niega a generar la configuración si alguien añade ese parámetro.

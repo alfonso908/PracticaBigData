@@ -1,74 +1,75 @@
-# Analista de Big Data con IA: reseñas de Yelp
+# Práctica Big Data con IA: reseñas de Yelp
 
-Análisis reproducible de **700.000 reseñas de Yelp** (`Yelp/yelp_review_full`) con DuckDB y
-Claude Code: ¿cómo cambia la forma de escribir según las estrellas?
+Análisis de 700.000 reseñas de Yelp (`Yelp/yelp_review_full`) con DuckDB y Claude Code. La idea
+es ver cómo cambia la forma de escribir según las estrellas que pone el usuario.
 
-- Pregunta y subpreguntas: [question.md](question.md)
-- Informe con resultados, comprobaciones y limitaciones: [report.md](report.md)
-- Reglas para Claude: [CLAUDE.md](CLAUDE.md) · Skills: [.claude/skills/](.claude/skills/)
+- Pregunta y subpreguntas: `question.md`
+- Informe final: `report.md`
+- Reglas para Claude: `CLAUDE.md`
+- Skills: carpeta `.claude/skills/`
 
-## Requisitos
+## Qué hace falta
 
-- [uv](https://docs.astral.sh/uv/) (instala Python 3.12 y las dependencias por ti)
+- uv (se encarga de instalar Python 3.12 y las librerías)
 - Git
-- ~1 GB libre en disco (330 MB de Parquet + base DuckDB)
-- Claude Code (solo para la parte de MCP)
+- Alrededor de 1 GB libre (los Parquet ocupan unos 320 MB y luego está la base de DuckDB)
+- Claude Code, solo si quieres usar el MCP
 
-## Repetir el análisis paso a paso
+## Cómo repetir el análisis
 
-Todos los comandos se ejecutan **desde la raíz del repositorio**.
+Todos los comandos se lanzan desde la carpeta principal del repositorio.
 
 ```bash
-# 0. Clonar e instalar dependencias (versiones exactas de uv.lock)
-git clone <URL-de-este-repositorio>
-cd <carpeta-del-repositorio>
+# Clonar e instalar las dependencias (mismas versiones que en uv.lock)
+git clone https://github.com/alfonso908/PracticaBigData
+cd PracticaBigData
 uv sync
 
-# 1. Descargar el dataset de Hugging Face a data/download/ (~320 MB)
+# 1. Descargar el dataset de Hugging Face en data/download/
 uv run python scripts/download_data.py
 
-# 2. Crear data/yelp.duckdb (tablas reviews y review_features) ~30 s
+# 2. Crear la base data/yelp.duckdb (tarda unos 30-45 segundos)
 uv run python scripts/prepare_data.py
 
-# 3. Ejecutar todas las consultas de queries/ y guardar results/*.csv
+# 3. Lanzar todas las consultas de queries/ y guardar los CSV en results/
 uv run python scripts/run_analysis.py
 
-# 4. Comprobaciones independientes (Python puro, train vs test, totales, muestra manual)
+# 4. Comprobaciones (recálculo en Python, train contra test, totales y muestra para revisar a mano)
 uv run python scripts/verify_results.py
 ```
 
-Después del paso 3 y 4, `git status` no debería mostrar cambios en `results/`: si los muestra,
-el resultado no se ha reproducido igual.
+Al terminar, `git status` no debería mostrar cambios en `results/`. Si aparecen cambios es que
+algo no ha salido igual.
 
-## Usar Claude Code con el MCP de DuckDB (solo lectura)
+## MCP de DuckDB
 
 ```bash
-uv run python scripts/make_mcp_config.py   # crea .mcp.json con la ruta de TU copia
-claude                                      # abrir siempre en la raíz del repositorio
+uv run python scripts/make_mcp_config.py
+claude
 ```
 
-Dentro de Claude Code, `/mcp` debe mostrar el servidor `duckdb` conectado. El servidor
-(`mcp-server-motherduck@1.1.0`) abre la base en **solo lectura** (no se le pasa `--read-write`) y
-devuelve como máximo 200 filas. `.mcp.json` no se sube (lleva una ruta absoluta);
-el repositorio solo incluye `.mcp.json.example`.
+El primer comando crea el `.mcp.json` con la ruta de tu carpeta (el servidor necesita una ruta
+absoluta, por eso en el repositorio solo está `.mcp.json.example`). Después abre Claude Code en la
+carpeta del repositorio y con `/mcp` puedes ver si el servidor `duckdb` está conectado.
 
-## Estructura
+La base se abre en solo lectura (no se pasa `--read-write`) y como mucho devuelve 200 filas por
+consulta.
+
+## Carpetas
 
 ```
 ├── README.md, pyproject.toml, uv.lock
-├── question.md               pregunta y subpreguntas
-├── CLAUDE.md                 11 reglas de trabajo con su motivo
+├── question.md
+├── CLAUDE.md
 ├── .claude/skills/
-│   ├── yelp-dataset/         columnas, calidad, trampas y limitaciones del dataset
-│   └── text-metrics-by-group/ método para comparar métricas de texto entre grupos
-├── .mcp.json.example         configuración MCP sin rutas personales
-├── queries/                  00 = preparación · 01-06 = análisis · 90-91 = verificación
-├── scripts/                  descarga, preparación, análisis, verificación, config MCP
-├── results/                  un CSV por consulta + verificaciones + revisión manual
-└── report.md                 informe final
+│   ├── yelp-dataset/            columnas, problemas y limitaciones del dataset
+│   └── text-metrics-by-group/   cómo comparar métricas de texto entre grupos
+├── .mcp.json.example
+├── queries/    00 prepara la base, 01-06 son el análisis y 90-91 comprobaciones
+├── scripts/    descarga, preparación, análisis, comprobaciones y config del MCP
+├── results/    un CSV por consulta, las comprobaciones y la revisión manual
+└── report.md
 ```
 
-## Qué NO está en el repositorio
-
-Los datos (`data/`, se descargan con el paso 1), `.mcp.json` (ruta personal), claves o tokens.
-No hace falta cuenta de Hugging Face: el dataset es público.
+No se suben los datos (se descargan con el paso 1) ni el `.mcp.json`. No hace falta cuenta de
+Hugging Face porque el dataset es público.

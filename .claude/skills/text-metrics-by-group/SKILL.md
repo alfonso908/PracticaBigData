@@ -1,46 +1,53 @@
 ---
 name: text-metrics-by-group
-description: Método para comparar métricas de texto (longitud, signos, palabras, vocabulario característico) entre grupos de cientos de miles de documentos con DuckDB, de forma repetible y comprobable. Úsala cuando haya que contar palabras, calcular tasas por 100 palabras, porcentajes de documentos o palabras típicas de un grupo frente a otro.
+description: Método para comparar métricas de texto (longitud, signos, palabras, vocabulario típico de un grupo) entre grupos de cientos de miles de reseñas con DuckDB, de forma que se pueda repetir y comprobar. Úsala cuando haya que contar palabras, calcular tasas por cada 100 palabras, porcentajes de reseñas o palabras típicas de un grupo frente a otro.
 ---
 
-# Métricas de texto por grupo con DuckDB
+# Métricas de texto por grupos con DuckDB
 
-## Método
-1. **Conecta en solo lectura**: `duckdb.connect("data/yelp.duckdb", read_only=True)`.
-   Solo `scripts/prepare_data.py` escribe en la base.
-2. **Tokeniza siempre igual**: `regexp_extract_all(lower(text), '[a-z]+(?:''[a-z]+)*')`.
-   Es la definición de "palabra" de todo el proyecto (incluye contracciones: `don't`, `i'm`).
-   Si la cambias, cámbiala en `00_prepare_reviews.sql`, en `04_*.sql` y en `scripts/verify_results.py`.
-3. **No busques palabras con `LIKE '%x%'`**: `'%not%'` encuentra `nothing`, `notch`, `knot`.
-   Usa la lista de tokens: `list_contains(tokens, 'not')`, `list_has_any(tokens, [...])`.
-4. **Elige la unidad y dila**:
-   - *% de documentos* (`count(*) FILTER (cond) / count(*)`): cuántas reseñas tienen al menos uno.
-   - *Tasa por 100 palabras* = `sum(eventos) / sum(palabras) * 100` (**cociente de totales**).
-     No uses `avg(eventos / palabras)`: una reseña de 1 palabra con un `!` pesa como 100 %.
-     Excluye documentos con 0 palabras del cociente y di cuántos son.
-   - *Frecuencia documental* para vocabulario: cada palabra cuenta **una vez por reseña**
-     (`list_distinct(tokens)` antes de `unnest`). Si no, una reseña que repite "worst" 20 veces domina.
-5. **Distribuciones sesgadas → mediana y cuartiles** (`median`, `quantile_cont(x, 0.25)`), y la media solo como dato adicional.
-6. **Palabras características de A frente a B: log-odds con suavizado +1**
-   `ln( ((dfA+1)/(nA-dfA+1)) / ((dfB+1)/(nB-dfB+1)) )` y un **mínimo de frecuencia**
-   (aquí ≥ 2.000 documentos) para que palabras rarísimas no salgan arriba por azar.
-   Desempata con `ORDER BY log_odds DESC, word` para que el ranking sea repetible.
-7. **Guarda cada consulta final** en `queries/NN_nombre.sql` con `ORDER BY` completo y genera su
-   CSV con `uv run python scripts/run_analysis.py` (→ `results/NN_nombre.csv`).
-8. **Replica en test**: toda consulta agrupa por `split`. Una diferencia entre estrellas solo se
-   reporta si el orden se mantiene en test (`results/verificacion_train_vs_test.csv`).
+## Pasos
 
-## Antes de dar una cifra
-- [ ] ¿Lleva su **n** (reseñas del grupo, o palabras si es una tasa)?
-- [ ] ¿Sale de un CSV de `results/`? Cita el fichero.
-- [ ] ¿Los totales cuadran (650.000 train / 50.000 test)? → `results/verificacion_cuadre_totales.csv`
-- [ ] ¿Se replica en test? Si el orden cambia, di "no distinguible".
-- [ ] ¿La diferencia es mayor que la variación train↔test (`max_abs_diff`)? Si no, no es una diferencia.
-- [ ] ¿Has mirado al menos unos cuantos textos de ejemplo (`results/muestra_revision_manual.csv`)?
-- [ ] ¿Estás describiendo cómo se escribe, y no "cuántas reseñas malas hay"? (dataset equilibrado)
+1. Abre la base en solo lectura: `duckdb.connect("data/yelp.duckdb", read_only=True)`. Solo
+   `scripts/prepare_data.py` escribe en ella.
+2. Separa el texto en palabras siempre de la misma forma:
+   `regexp_extract_all(lower(text), '[a-z]+(?:''[a-z]+)*')`.
+   Esa es la definición de palabra de todo el proyecto (cuenta contracciones como don't o i'm).
+   Si se cambia, hay que cambiarla también en `00_prepare_reviews.sql`, en `04_*.sql` y en
+   `scripts/verify_results.py`.
+3. No busques palabras con `LIKE '%x%'`, porque `'%not%'` también encuentra nothing, notch o knot.
+   Usa la lista de palabras: `list_contains(tokens, 'not')` o `list_has_any(tokens, [...])`.
+4. Ten claro qué estás contando y dilo:
+   - Porcentaje de reseñas: `count(*) FILTER (condición) / count(*)`, cuántas reseñas tienen al menos uno.
+   - Tasa por 100 palabras: `sum(eventos) / sum(palabras) * 100`, es decir, el total entre el total.
+     No hagas `avg(eventos / palabras)`, porque una reseña de una palabra con un "!" cuenta como un
+     100 %. Quita las reseñas con 0 palabras y di cuántas eran.
+   - Para vocabulario, frecuencia por reseña: cada palabra cuenta una vez por reseña
+     (`list_distinct(tokens)` antes del `unnest`). Si no, una reseña que repite "worst" 20 veces
+     pesa demasiado.
+5. Si la distribución está muy sesgada (como la longitud) usa mediana y cuartiles (`median`,
+   `quantile_cont(x, 0.25)`). La media solo como dato extra.
+6. Para sacar las palabras típicas de un grupo A frente a otro B usa log-odds con suavizado de +1:
+   `ln( ((dfA+1)/(nA-dfA+1)) / ((dfB+1)/(nB-dfB+1)) )`, con un mínimo de frecuencia (aquí 2.000
+   reseñas) para que no salgan arriba palabras rarísimas por casualidad. Para desempatar ordena
+   con `ORDER BY log_odds DESC, word` y así el ranking sale siempre igual.
+7. Guarda cada consulta final en `queries/NN_nombre.sql` con un `ORDER BY` completo y genera su CSV
+   con `uv run python scripts/run_analysis.py` (se guarda como `results/NN_nombre.csv`).
+8. Comprueba en test: todas las consultas agrupan por `split`. Una diferencia entre estrellas solo
+   se da por buena si el orden se mantiene en test (`results/verificacion_train_vs_test.csv`).
 
-## Sintaxis DuckDB útil (versión 1.5.6)
-- `count(*) FILTER (cond)` para contar condicionado.
-- `list_filter(tokens, t -> t IN (...))`, `len(lista)`, `list_distinct`, `unnest`.
-- `USING SAMPLE reservoir(2000 ROWS) REPEATABLE (42)` para muestras repetibles.
-- Palabras reservadas como alias (`nulls`, `empty`...) dan error de sintaxis: usa `n_null`, `n_empty`.
+## Antes de dar una cifra, comprobar que
+
+- lleva su n (reseñas del grupo, o palabras si es una tasa);
+- sale de un CSV de `results/` y se dice cuál;
+- los totales cuadran con 650.000 en train y 50.000 en test (`results/verificacion_cuadre_totales.csv`);
+- se repite en test, y si el orden cambia se dice que no se distingue;
+- la diferencia es mayor que lo que varía entre train y test (columna `max_abs_diff`), si no, no es una diferencia;
+- se han mirado algunos textos de ejemplo (`results/muestra_revision_manual.csv`);
+- habla de cómo se escribe y no de cuántas reseñas malas hay (el dataset está equilibrado).
+
+## Cosas de DuckDB 1.5.6 que vienen bien
+
+- `count(*) FILTER (condición)` para contar con condición.
+- `list_filter(tokens, t -> t IN (...))`, `len(lista)`, `list_distinct` y `unnest`.
+- `USING SAMPLE reservoir(2000 ROWS) REPEATABLE (42)` para sacar muestras que salgan siempre iguales.
+- Algunas palabras reservadas como alias (`nulls`, `empty`...) dan error de sintaxis. Mejor `n_null`, `n_empty`.

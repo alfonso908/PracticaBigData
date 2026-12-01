@@ -1,11 +1,11 @@
 -- 04_palabras_caracteristicas_1_vs_5.sql
 -- Subpregunta 4: ¿qué palabras distinguen las reseñas de 1 estrella de las de 5?
--- Método (skill text-metrics-by-group):
---   * Frecuencia DOCUMENTAL: cada palabra cuenta una vez por reseña (list_distinct).
---   * log-odds con suavizado +1: ln( odds(palabra | 5★) / odds(palabra | 1★) ).
---     > 0 = típica de 5★, < 0 = típica de 1★.
---   * Solo palabras presentes en >= 2.000 reseñas de 1★+5★ del train (evita palabras raras con odds extremos).
---   * Se calcula también en test (50.000 reseñas independientes) para comprobar que se replica.
+-- Cada palabra cuenta una vez por reseña (list_distinct).
+-- log-odds con suavizado +1: si sale positivo la palabra es más de 5 estrellas y si sale
+-- negativo es más de 1 estrella.
+-- Solo entran palabras que aparecen en 2.000 reseñas o más (sumando las de 1 y 5 estrellas de
+-- train), para que no salgan palabras raras con valores exagerados.
+-- También se calcula en test para ver si sale lo mismo.
 WITH docs AS (
     SELECT split, stars,
            list_distinct(regexp_extract_all(lower(text), '[a-z]+(?:''[a-z]+)*')) AS toks

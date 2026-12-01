@@ -1,7 +1,7 @@
 """Paso 2: crea data/yelp.duckdb ejecutando queries/00_prepare_reviews.sql.
 
 Uso:  uv run python scripts/prepare_data.py
-Es el ÚNICO script que escribe en la base. Los demás la abren en solo lectura.
+Es el único script que escribe en la base. Los demás la abren en solo lectura.
 """
 
 import os

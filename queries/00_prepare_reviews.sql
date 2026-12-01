@@ -4,7 +4,7 @@
 --
 -- Trampas que corrige (ver .claude/skills/yelp-dataset/SKILL.md):
 --   * label va de 0 a 4  -> stars = label + 1 (1 a 5 estrellas)
---   * el texto viene ESCAPADO: '\n' (barra + n) es un salto de línea, '\"' una comilla
+--   * el texto viene escapado: '\n' (barra + n) es un salto de línea, '\"' una comilla
 --     y '\\' una barra. Se decodifica en text; text_raw se conserva intacto.
 
 CREATE OR REPLACE TABLE reviews AS
